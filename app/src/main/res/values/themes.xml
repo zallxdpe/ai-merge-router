@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AiMerge" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF170B2E</item>
+        <item name="android:colorPrimary">#FFE0863C</item>
+        <item name="android:colorAccent">#FFE0863C</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
