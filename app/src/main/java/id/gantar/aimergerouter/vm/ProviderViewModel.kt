@@ -27,6 +27,9 @@ class ProviderViewModel(app: Application) : AndroidViewModel(app) {
     val message = MutableStateFlow<String?>(null)
 
     val totalPresets = repo.totalPresets
+    val vaultError = repo.vaultError
+
+    fun maskedKey(id: String): String? = repo.keyMasked(id)
 
     fun saveKey(id: String, key: String) {
         repo.saveKey(id, key)

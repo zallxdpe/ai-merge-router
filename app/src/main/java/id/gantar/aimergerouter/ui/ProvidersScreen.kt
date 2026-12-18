@@ -56,6 +56,7 @@ fun ProvidersScreen(vm: ProviderViewModel) {
     val providers by vm.providers.collectAsState()
     val testing by vm.testing.collectAsState()
     val message by vm.message.collectAsState()
+    val vaultError by vm.vaultError.collectAsState()
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("semua") }
     var showAdd by remember { mutableStateOf(false) }
@@ -116,6 +117,9 @@ fun ProvidersScreen(vm: ProviderViewModel) {
             }
             message?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
+            vaultError?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             }
             }
@@ -210,9 +214,14 @@ private fun ProviderCard(vm: ProviderViewModel, cfg: ProviderConfig, testing: Bo
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation()
             )
+            // key hanya tampil dalam bentuk tertutup: 4 awal + titik-titik + 4 akhir
             Text(
-                "Status key: ${if (cfg.hasKey) "tersimpan terenkripsi" else "belum ada"} - " +
-                    "isian tidak pernah ditampilkan lagi setelah disimpan",
+                if (cfg.hasKey) {
+                    val mask = vm.maskedKey(cfg.id)
+                    "Key tersimpan: $mask - enkripsi Android Keystore (AES-256-GCM)"
+                } else {
+                    "Belum ada key - tempel di atas, disimpan terenkripsi"
+                },
                 style = MaterialTheme.typography.bodySmall
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

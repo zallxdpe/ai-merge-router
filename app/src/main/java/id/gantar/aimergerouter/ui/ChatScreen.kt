@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -108,7 +112,7 @@ fun ChatScreen(vm: ChatViewModel) {
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 86.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(messages, key = { it.id }) { message -> MessageBubble(message, dark) }
+            items(messages, key = { it.id }) { message -> MessageBubble(vm, message, dark) }
         }
 
         Composer(
@@ -257,8 +261,11 @@ private fun AttachmentThumb(att: UiAttachment, onRemove: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun MessageBubble(message: ChatUiMessage, dark: Boolean) {
+private fun MessageBubble(vm: ChatViewModel, message: ChatUiMessage, dark: Boolean) {
+    val context = LocalContext.current
+    var bubbleMenu by remember(message.id) { mutableStateOf(false) }
     if (message.role == "system-note") {
         Text(
             text = message.text,
@@ -274,7 +281,12 @@ private fun MessageBubble(message: ChatUiMessage, dark: Boolean) {
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
     ) {
         GlassPanel(
-            modifier = Modifier.widthIn(max = 340.dp),
+            modifier = Modifier
+                .widthIn(max = 340.dp)
+                .combinedClickable(
+                    onClick = {},
+                    onLongClick = { bubbleMenu = true }
+                ),
             padding = 10.dp,
             strong = isUser,
             radius = if (isUser) 18.dp else 16.dp
@@ -334,6 +346,25 @@ private fun MessageBubble(message: ChatUiMessage, dark: Boolean) {
                     style = MaterialTheme.typography.bodySmall,
                     color = if (message.failed) MaterialTheme.colorScheme.error
                     else LocalGlass.current.onPanelMuted
+                )
+            }
+
+            // tekan lama bubble: salin teks atau hapus pesan ini
+            DropdownMenu(expanded = bubbleMenu, onDismissRequest = { bubbleMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Salin") },
+                    onClick = {
+                        val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("chat", message.text))
+                        bubbleMenu = false
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Hapus") },
+                    onClick = {
+                        vm.deleteMessage(message.id)
+                        bubbleMenu = false
+                    }
                 )
             }
         }

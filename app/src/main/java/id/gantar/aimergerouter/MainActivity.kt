@@ -12,6 +12,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +53,7 @@ import id.gantar.aimergerouter.ui.GlassChip
 import id.gantar.aimergerouter.ui.ImageScreen
 import id.gantar.aimergerouter.ui.InfoScreen
 import id.gantar.aimergerouter.ui.LocalGlass
+import id.gantar.aimergerouter.ui.ProvideGlass
 import id.gantar.aimergerouter.ui.ProvidersScreen
 import id.gantar.aimergerouter.ui.WallpaperLayer
 import id.gantar.aimergerouter.vm.ChatViewModel
@@ -62,9 +65,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         ProviderRepository.get(this) // pastikan preset + key dimuat sebelum UI tampil
         setContent {
-            val dark = androidx.compose.foundation.isSystemInDarkTheme()
+            val dark = isSystemInDarkTheme()
             AiMergeTheme(dark = dark) {
-                Root()
+                ProvideGlass(dark = dark) {
+                    Root()
+                }
             }
         }
     }
@@ -88,7 +93,7 @@ private fun Root() {
         )
     }
 
-    WallpaperLayer(parallaxTabs = tab) {
+    WallpaperLayer(parallaxTabs = tab, dark = isSystemInDarkTheme()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -135,6 +140,7 @@ private fun Root() {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
+                        .clickable { tab = index }
                         .then(
                             if (selected) Modifier.background(
                                 androidx.compose.ui.graphics.Color(0x24FFFFFF),

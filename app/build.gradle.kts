@@ -13,8 +13,8 @@ android {
         // minSdk 24 keeps the app usable on old devices / Android Go (Samsung SM-A025F and friends).
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.1.1"
         resourceConfigurations += listOf("in", "en")
 
         // The app ships no native code (OkHttp + Compose are pure Java/Kotlin), so one universal
@@ -77,6 +77,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
+    implementation("io.coil-kt:coil-compose:2.6.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")
@@ -88,4 +90,6 @@ dependencies {
 
     // Pure-Java HTTP stack: no .so files, so the APK stays ABI-agnostic.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // pemuat gambar (lampiran + gambar dari model), murni Kotlin tanpa .so
+    implementation("io.coil-kt:coil-compose:2.6.0")
 }

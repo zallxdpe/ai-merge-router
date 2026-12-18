@@ -110,7 +110,7 @@ fun GlassChip(text: String, modifier: Modifier = Modifier, muted: Boolean = fals
 
 /** Lapisan penuh-layar di belakang seluruh UI: wallpaper + scrim + parallax lembut. */
 @Composable
-fun WallpaperLayer(parallaxTabs: Int = 0, content: @Composable () -> Unit) {
+fun WallpaperLayer(parallaxTabs: Int = 0, dark: Boolean = false, content: @Composable () -> Unit) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val shiftPx = with(density) { (parallaxTabs * 14).dp.toPx() }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -130,7 +130,8 @@ fun WallpaperLayer(parallaxTabs: Int = 0, content: @Composable () -> Unit) {
                         translationY = -shiftPx
                     }
             )
-            Box(modifier = Modifier.fillMaxSize().then(duskScrim()))
+            // di mode gelap wallpaper diredupkan ekstra supaya panel gelap tetap kontras
+            Box(modifier = Modifier.fillMaxSize().then(duskScrim()).then(if (dark) Modifier.background(Color(0x66000000)) else Modifier))
         }
         Box(modifier = Modifier.fillMaxSize().zIndex(1f), content = { content() })
     }

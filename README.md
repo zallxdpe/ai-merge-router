@@ -23,6 +23,19 @@ atau error.
   ke provider yang kamu pilih.
 - Tab **Chat**, **Provider**, **Gambar**, dan **Info**.
 
+## Versi 1.1.1 (release terkini)
+
+- Perbaikan: menu bawah kini bisa dipencet (sebelumnya area klik tidak aktif).
+- Perbaikan: vault key ditulis atomik (tmp + fsync + verifikasi baca-balik) dengan
+  backup bergilir `.bak1`-`.bak3` + checksum SHA-256 + pemulihan otomatis; kalau key
+  hilang, alasan selalu muncul di tab Provider tanpa pernah menampilkan key.
+- Tekan lama bubble chat untuk **Salin** atau **Hapus** pesan.
+- **Dark mode ikut sistem**: tema dan panel glass berganti gelap/terang mengikuti
+  pengaturan HP, wallpaper diredupkan di mode gelap.
+- Key di tab Provider tampil tertutup (4 awal + titik-titik + 4 akhir) + jumlah slot.
+- Router menghormati header `Retry-After` (429) dan merender streaming per ~120 ms
+  supaya HP RAM kecil tidak drop frame.
+
 ## Isi cepat
 
 1. Pasang APK (`dist/app-release.apk`).

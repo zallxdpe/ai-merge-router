@@ -89,6 +89,8 @@ class ProviderRepository private constructor(context: Context) {
     val routerLog = MutableStateFlow<List<String>>(emptyList())
     val settings = MutableStateFlow(AppSettings())
     val totalPresets: Int = presets.size
+    /** Pesan error/pemulihan vault terakhir, tampil di tab Provider (tanpa isi key). */
+    val vaultError = MutableStateFlow<String?>(null)
 
     // ------------------------------------------------------------------ load
 
@@ -131,6 +133,7 @@ class ProviderRepository private constructor(context: Context) {
         for (id in byId.keys) if (!order.contains(id)) order.add(id)
 
         providers.value = order.mapNotNull { byId[it] }
+        syncVaultError()
         settings.value = AppSettings(
             stream = prefs.getBoolean(KEY_STREAM, true),
             maxTokens = prefs.getInt(KEY_MAX_TOKENS, 1024),
@@ -215,6 +218,7 @@ class ProviderRepository private constructor(context: Context) {
         } else {
             vault.put(id, trimmed)
         }
+        syncVaultError()
         update(id) { c ->
             c.copy(
                 hasKey = trimmed.isNotEmpty(),
@@ -347,8 +351,13 @@ class ProviderRepository private constructor(context: Context) {
 
     /** Ambil API key untuk keperluan request. Hanya dipakai di memori, tidak pernah ditampilkan. */
     fun keyOf(id: String): String? = vault.get(id)
+    fun keyMasked(id: String): String? = vault.masked(id)
 
-    fun keySummary(id: String): String = vault.describe(id)
+    private fun syncVaultError() {
+        vaultError.value = vault.error()
+    }
+
+    fun keySummary(id: String): String? = vault.masked(id)
 
     /** Urutan yang dipakai router: aktif + punya key + endpoint kompatibel. */
     /** Urutan provider yang benar-benar dicoba router: siap dipakai dan base URL-nya sudah terisi. */

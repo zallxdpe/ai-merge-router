@@ -152,6 +152,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             val buffer = StringBuilder()
             var label: String? = null
             var notices = StringBuilder()
+            var lastRender = 0L
             try {
             router.stream(history, requiresVision = preparedImages.isNotEmpty()).collect { event ->
                     when (event) {
@@ -163,12 +164,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
                         is RouterEvent.Delta -> {
                             buffer.append(event.text)
-                            val snapshot = buffer.toString()
-                            update(placeholder.id) {
-                                it.copy(
-                                    text = snapshot, streaming = true, providerLabel = label,
-                                    outputImages = extractImageUrls(snapshot)
-                                )
+                            // throttle render: update UI maksimal tiap ~120ms supaya token cepat
+                            // tidak memicu recomposition per kata (hemat frame di HP RAM kecil)
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (now - lastRender >= 120L) {
+                                lastRender = now
+                                val snapshot = buffer.toString()
+                                update(placeholder.id) {
+                                    it.copy(
+                                        text = snapshot, streaming = true, providerLabel = label,
+                                        outputImages = extractImageUrls(snapshot)
+                                    )
+                                }
                             }
                         }
 
@@ -232,6 +239,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     fun clear() {
         stop()
         messages.value = emptyList()
+    }
+
+    fun deleteMessage(id: Long) {
+        messages.value = messages.value.filter { it.id != id }
     }
 
     private fun update(id: Long, transform: (ChatUiMessage) -> ChatUiMessage) {
